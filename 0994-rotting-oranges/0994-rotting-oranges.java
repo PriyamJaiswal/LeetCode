@@ -1,71 +1,57 @@
-
 class Solution {
     public int orangesRotting(int[][] grid) {
-
         int n = grid.length;
         int m = grid[0].length;
 
-        Queue<int[]> q = new LinkedList<>();
-
-        int fresh = 0;
-        int minutes = 0;
-
-        // Step 1: Find all rotten and fresh oranges
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-
-                if (grid[i][j] == 2) {
-                    q.offer(new int[]{i, j});
-                }
-                else if (grid[i][j] == 1) {
-                    fresh++;
-                }
+        Queue<Triplet> q = new LinkedList<>();
+        for(int i=0; i<n; i++){
+            for(int j=0; j<m; j++){
+                if(grid[i][j] == 2) q.add(new Triplet(i,j,0)); //its rotten in time=0
             }
         }
 
-        // Four directions: up, down, left, right
-        int[] delRow = {-1, 1, 0, 0};
-        int[] delCol = {0, 0, -1, 1};
+        int maxTime = 0;
+        while(q.size()>0){
 
-        // Step 2: Multi-source BFS
-        while (!q.isEmpty() && fresh > 0) {
+        Triplet front = q.remove();
+        int row = front.row, col = front.col, time = front.time;
 
-            int size = q.size();
-
-            // Process all oranges at the current level
-            for (int i = 0; i < size; i++) {
-
-                int[] cell = q.poll();
-
-                int row = cell[0];
-                int col = cell[1];
-
-                // Check all four directions
-                for (int d = 0; d < 4; d++) {
-
-                    int newRow = row + delRow[d];
-                    int newCol = col + delCol[d];
-
-                    // Check boundaries and fresh orange
-                    if (newRow >= 0 && newRow < n &&
-                        newCol >= 0 && newCol < m &&
-                        grid[newRow][newCol] == 1) {
-
-                        // Make fresh orange rotten
-                        grid[newRow][newCol] = 2;
-
-                        fresh--;
-
-                        q.offer(new int[]{newRow, newCol});
-                    }
-                }
-            }
-
-            // One minute completed
-            minutes++;
+        maxTime = Math.max(maxTime, time);
+        if(col-1 >= 0 && grid[row][col-1] == 1){ //left
+            grid[row][col-1] = 2;
+            q.add(new Triplet(row,col-1,time+1)); 
         }
-
-        // Step 3: Check remaining fresh oranges
-        return fresh == 0 ? minutes : -1;
+        if(col+1 < m && grid[row][col+1] == 1){  //right
+            grid[row][col+1] = 2;
+            q.add(new Triplet(row,col+1,time+1));
+        }
+        if(row-1 >= 0 && grid[row-1][col] == 1){  //up
+            grid[row-1][col] = 2;
+            q.add(new Triplet(row-1,col,time+1));
+        }
+        if(row+1 < n && grid[row+1][col] == 1){   //down
+            grid[row+1][col] = 2;
+            q.add(new Triplet(row+1,col,time+1));
+        }
     }
+
+        for(int i=0; i<n; i++){
+            for(int j=0; j<m; j++){
+            if(grid[i][j] == 1) return -1;
+            }
+        }
+
+        return maxTime;
+    }
+
+     public class Triplet{
+            int row, col, time;
+
+            Triplet(int row , int col, int time){
+                this.row = row;
+                this.col = col;
+                this.time = time;
+            }
+        }
+
 }
